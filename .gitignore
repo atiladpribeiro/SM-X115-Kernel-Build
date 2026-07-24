@@ -1,0 +1,15 @@
+*.zip
+*.7z
+*.tar
+*.tar.md5
+*.img
+*.img.lz4
+*.bin
+*.log
+*.sha256
+estado-tablet-x115.txt
+fastbootd-vars.txt
+patched-recovery-output/
+boot-repack-output/
+vbmeta-disabled-output/
+x115-stock-images/

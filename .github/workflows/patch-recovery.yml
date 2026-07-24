@@ -1,0 +1,55 @@
+name: Patch Recovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_url:
+        description: 'URL direta de recovery.img(.lz4) ou vendor_boot.img(.lz4)'
+        required: true
+        type: string
+      image_type:
+        description: 'Partição que contém o recovery'
+        required: true
+        default: recovery
+        type: choice
+        options:
+          - recovery
+          - vendor_boot
+
+permissions:
+  contents: read
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git wget lz4 tar openssl python3 file
+      - name: Download image
+        env:
+          IMAGE_URL: ${{ inputs.image_url }}
+          IMAGE_TYPE: ${{ inputs.image_type }}
+        run: |
+          set -Eeuo pipefail
+          case "$IMAGE_TYPE" in
+            recovery) output='recovery.img' ;;
+            vendor_boot) output='vendor_boot.img' ;;
+            *) exit 2 ;;
+          esac
+          wget --https-only --max-redirect=10 "$IMAGE_URL" -O "$output"
+          test -s "$output"
+      - name: Patch and verify
+        env:
+          IMAGE_TYPE: ${{ inputs.image_type }}
+        run: |
+          set -Eeuo pipefail
+          bash scripts/14_patch_recovery_local.sh "$IMAGE_TYPE.img" "$PWD/output"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fastbootd-${{ inputs.image_type }}
+          path: output/
+          if-no-files-found: error

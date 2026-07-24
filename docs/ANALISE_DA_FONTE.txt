@@ -1,0 +1,48 @@
+ANÁLISE DO ZIP SAMSUNG SM-X115_SWA_16_OPENSOURCE
+================================================
+
+Arquivo analisado:
+- SM-X115_SWA_16_Opensource(1).zip
+- Conteúdo: Kernel.tar.gz, Platform.tar.gz, README_Kernel.txt, README_Platform.txt
+- Data interna dos arquivos: 2025-12-01
+
+Kernel:
+- Linux 6.12.23
+- Android 16
+- arquitetura arm64
+- árvore comum: kernel-6.12
+- módulos do aparelho: kernel/kernel_device_modules-6.12
+- fabricante/SoC: MediaTek
+- família de configuração: MT6789/MT8781
+- alvo Samsung: gta9
+- projeto de build: mgk_64_k612
+- modo: user
+- sistema de build: Kleaf/Bazel
+
+Toolchain exigido pela própria árvore:
+- CLANG_VERSION=r536225
+- RUSTC_VERSION=1.82.0
+
+Defconfig e overlays oficiais do README Samsung:
+- mediatek-bazel_defconfig
+- sec_ogki_fragment.config
+- entry_level.config
+- ot11.config
+- mt6789_teegris_4_overlay.config
+
+Saída oficial:
+- out/target/product/gta9/obj/KLEAF_OBJ/dist/kernel_device_modules-6.12/
+  mgk_64_k612_kernel_aarch64.user/Image.gz
+
+Teste inicial realizado:
+- gen_build_config.py: passou
+- alvo Bazel gta9/mgk_64_k612: reconhecido
+- primeira falha: ausência do prebuilt
+  kernel/prebuilts/build-tools/linux_musl-x86/bin/py3-cmd
+
+Conclusão:
+- não é um kernel compilável corretamente com um simples make/clang do sistema;
+- é necessário fornecer o layout AOSP de prebuilts dentro de kernel/prebuilts;
+- a integração KSUN/SUSFS só deve ocorrer depois de um build stock completo;
+- a correspondência exata entre este código-fonte e a firmware binária instalada
+  deve ser validada no aparelho antes de qualquer flash.
